@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binary String Recognition Using Turing Machine</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#000;--card:#fff;--ink:#000;--mute:#555;--line:#bbb;--accent:#000;--on:#000;--ok:#000;--no:#000}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 "Space Grotesk",system-ui,sans-serif;background:#000 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='200' fill='none' stroke='white' stroke-opacity='.22'><path d='M16 20h128v32h-128zM48 20v32M80 20v32M112 20v32M136 120h128v32h-128zM168 120v32M200 120v32M232 120v32'/><circle cx='220' cy='44' r='20'/><circle cx='50' cy='144' r='20'/><circle cx='50' cy='144' r='15'/><path d='M156 44h40M188 39l8 5-8 5M76 144h40M108 139l8 5-8 5'/><g fill='white' fill-opacity='.28' stroke='none' font-family='monospace' font-size='16' text-anchor='middle'><text x='32' y='42'>0</text><text x='64' y='42'>1</text><text x='96' y='42'>1</text><text x='128' y='42'>0</text><text x='152' y='142'>1</text><text x='184' y='142'>0</text><text x='216' y='142'>X</text><text x='248' y='142'>B</text></g></svg>");color:var(--ink);padding:32px 14px}
+main{max-width:880px;margin:auto}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:20px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 14px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tab[aria-selected=true],.go{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+section{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+#about{color:var(--mute);max-width:70ch}
+#in{flex:1;min-width:160px;letter-spacing:.2em}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:560px;height:auto}
+circle{fill:var(--card);stroke:var(--ink);stroke-width:2}
+svg text{fill:var(--ink);font-size:14px;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.st text{font-size:17px;font-weight:700;stroke:none}
+.st.on circle{fill:var(--on)}.st.on text{fill:#fff}
+.ed path{fill:none;stroke:var(--mute);stroke-width:1.6;marker-end:url(#a)}
+.ed.on path{stroke:var(--on);stroke-width:3.5;marker-end:url(#b)}
+svg text.on{fill:var(--accent);font-weight:700;font-size:16px}
+#tape{display:flex;position:relative;overflow-x:auto;padding:30px 0 8px;border-block:1.5px dashed var(--line);margin-top:8px}
+#tape span{flex:0 0 46px;height:50px;display:grid;place-items:center;border:1.5px solid var(--ink);margin-right:-1.5px;font-size:21px;font-weight:700;position:relative}
+#tape span:first-child{margin-left:auto}#tape span:last-child{margin-right:auto}
+#tape .h{background:var(--on);color:#fff}
+#tape .h::before{content:attr(data-q) " ▼";position:absolute;bottom:100%;font-size:13px;color:var(--ink);white-space:nowrap}
+#msg{min-height:1.5em}
+h2{font-size:1.3rem;margin:30px 0 12px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+h3{margin:14px 0 6px;font-size:1.1rem}
+#langs section{margin-bottom:14px}#langs h3{margin-top:0}
+ul{padding-left:20px;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+th{background:var(--bg)}
+#trace{max-height:300px;overflow:auto}
+td b{background:var(--on);color:#fff;border-radius:4px;padding:0 4px}
+#res{font-size:1.4rem;font-weight:700;min-height:2.1rem}
+.ok{color:var(--ok)}.no{color:var(--no)}
+h1,h2{color:#fff}
+h1::after{content:"";display:block;height:12px;margin-top:14px;background:repeating-linear-gradient(90deg,#fff 0 28px,transparent 28px 36px)}
+h2{border-color:#666}
+section{border:2px solid #000;border-radius:6px;box-shadow:0 0 0 3px #fff,10px 10px 0 3px #555}
+input[type=range]{accent-color:#000}
+:focus-visible{outline-color:#888}
+#tabs .tab{background:#000;color:#fff;border-color:#fff}
+#tabs .tab[aria-selected=true]{background:#fff;color:#000}
+.ed path{stroke:#999}
+thead th{background:#000;color:#fff}tbody th{background:#eee}
+#res.ok,#res.no{display:table;padding:4px 16px;border:3px solid #000;margin:6px 0}
+#res.ok{background:#000;color:#fff}
+#res.no{border-style:dashed}
+</style>
+</head>
+<body>
+<main>
+<h1>Binary String Recognition Using Turing Machine</h1>
+<h2>1. What is a Turing machine?</h2>
+<section>
+<p>A Turing machine is a simple mathematical model of a computer. It has an endless tape of cells, a head that reads and writes one symbol at a time and moves left or right, and a finite set of states. Each rule says: in this state, on this symbol, write, move and change state.</p>
+<ul><li>M = (Q, Σ, Γ, δ, q0, B, F)</li><li>Q: states, Σ: input symbols {0, 1}, Γ: tape symbols, δ: transition function</li><li>q0: start state, B: blank, F: accepting states</li></ul>
+</section>
+<h2>2. The three conditions</h2>
+<div id="langs"></div>
+<h2>3. Simulator and execution trace</h2>
+<div class="row" id="tabs" role="tablist"></div>
+<section>
+<p id="about"></p>
+<div class="row"><input id="in" maxlength="20" aria-label="Binary input string" placeholder="Type 0s and 1s"><button class="go" id="load">Load string</button></div>
+<div class="row" id="ex">Try</div>
+<div class="scroll"><svg id="svg" role="img" aria-label="State diagram"></svg></div>
+<div id="tape"></div>
+<div class="row"><button class="go" id="run">Run</button><button id="step">Step</button><button id="reset">Reset</button><label>Speed <input type="range" id="speed" min="1" max="10" value="5"></label></div>
+<p id="res" aria-live="polite"></p>
+<p id="msg"></p>
+<h3>Execution trace</h3>
+<div id="trace"><table><thead><tr><th>Step</th><th>Transition</th><th>Tape and head</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<h2>4. Verification test suite</h2>
+<section>
+<p>Checks all three machines on every binary string of length 0 to 8.</p>
+<div class="row"><button class="go" id="test">Execute Test Suite</button></div>
+<div class="scroll"><table><thead><tr><th>Language</th><th>Strings tested</th><th>Passed</th></tr></thead><tbody id="tres"></tbody></table></div>
+</section>
+</main>
+<script>
+// state: [x,y]. edge: [from,to,"read/write,move ...",labelX|loopSide,labelY,ctrlX,ctrlY]
+const M=[
+{name:"0ⁿ1ⁿ",about:"Accepts n zeros followed by n ones (n ≥ 1). Mark a 0 as X, find a 1 and mark it Y, rewind and repeat.",vb:"0 0 660 390",acc:"q4",
+s:{q0:[100,130],q1:[330,130],q2:[560,130],q3:[100,290],q4:[330,290]},
+e:[["q0","q0","X/X,R","u"],["q0","q1","0/X,R",215,120],["q1","q1","0/0,R Y/Y,R","u"],["q1","q2","1/Y,L",445,120],["q2","q2","0/0,L Y/Y,L","u"],["q2","q0","X/X,R",330,222,330,270],["q0","q3","Y/Y,R",62,215],["q3","q3","Y/Y,R","d"],["q3","q4","B/B,R",215,280]],
+ex:["01","000111","001","011","10"]},
+{name:"Binary palindrome",about:"Erase the first symbol, run to the far end and erase the matching last one. Repeat until nothing, or one middle symbol, remains.",vb:"0 0 740 460",acc:"q6",
+s:{q0:[90,230],q1:[270,110],q2:[460,110],q3:[590,230],q4:[270,350],q5:[460,350],q6:[370,180]},
+e:[["q0","q1","0/B,R",150,160],["q0","q4","1/B,R",150,312],["q0","q6","B/B,R",232,195],["q1","q1","0/0,R 1/1,R","u"],["q1","q2","B/B,L",365,100],["q2","q3","0/B,L",555,160],["q2","q6","B/B,R",442,162],["q4","q4","0/0,R 1/1,R","d"],["q4","q5","B/B,L",365,342],["q5","q3","1/B,L",555,310],["q5","q6","B/B,R",448,285],["q3","q3","0/0,L 1/1,L","r"],["q3","q0","B/B,R",250,248]],
+ex:["0110","10101","1","011","10"]},
+{name:"Equal 0s and 1s",about:"Mark the first unmarked symbol, find an opposite one and mark it too, rewind and repeat until all are marked.",vb:"0 0 700 400",acc:"q4",
+s:{q0:[100,200],q1:[340,110],q2:[340,290],q3:[580,200],q4:[100,340]},
+e:[["q0","q0","X/X,R","u"],["q0","q1","0/X,R",200,138],["q0","q2","1/X,R",200,272],["q0","q4","B/B,R",68,275],["q1","q1","0/0,R X/X,R","u"],["q1","q3","1/X,L",478,138],["q2","q2","1/1,R X/X,R","d"],["q2","q3","0/X,L",478,272],["q3","q3","X/X,L 0/0,L 1/1,L","u"],["q3","q0","B/B,R",340,192]],
+ex:["0110","1010","10","001","111"]}
+];
+const $=id=>document.getElementById(id);
+let m,table,tape,head,q,n,len,done,timer;
+
+function draw(){
+ const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(${c})"/></marker>`;
+ let out=`<defs>${mk("a","--mute")}${mk("b","--on")}</defs>`;
+ table=m.t;
+ m.e.forEach(([a,b,rules,lx,ly,cx,cy],i)=>{
+  const [x1,y1]=m.s[a],[x2,y2]=m.s[b],R=rules.split(" ");
+  let d,rot="",pos;
+  if(a===b){
+   d=`M${x1-13} ${y1-23}C${x1-42} ${y1-75} ${x1+42} ${y1-75} ${x1+13} ${y1-24}`;
+   rot=`rotate(${{u:0,r:90,d:180}[lx]} ${x1} ${y1})`;
+   pos=k=>lx=="u"?[x1,y1-70-(R.length-1-k)*17]:lx=="d"?[x1,y1+80+k*17]:[x1+94,y1-3+k*17];
+  }else{
+   const c=[cx??(x1+x2)/2,cy??(y1+y2)/2];
+   const toward=(x,y,r)=>{const h=Math.hypot(c[0]-x,c[1]-y);return [x+(c[0]-x)*r/h,y+(c[1]-y)*r/h]};
+   d=`M${toward(x1,y1,26)}Q${c} ${toward(x2,y2,28)}`;
+   pos=k=>[lx,ly+k*17];
+  }
+  out+=`<g class="ed" id="e${i}"><path d="${d}" transform="${rot}"/>`;
+  R.forEach((r,k)=>{
+   out+=`<text id="t${i}_${k}" x="${pos(k)[0]}" y="${pos(k)[1]}">${r}</text>`;
+  });
+  out+="</g>";
+ });
+ const [sx,sy]=m.s.q0;
+ out+=`<g class="ed"><path d="M${sx-64} ${sy}H${sx-28}"/></g>`;
+ for(const [name,[x,y]] of Object.entries(m.s))
+  out+=`<g class="st" id="${name}"><circle cx="${x}" cy="${y}" r="26"/>${name==m.acc?`<circle cx="${x}" cy="${y}" r="21"/>`:""}<text x="${x}" y="${y+6}">${name}</text></g>`;
+ $("svg").setAttribute("viewBox",m.vb);
+ $("svg").innerHTML=out;
+}
+function show(){
+ document.querySelectorAll("svg .on").forEach(e=>e.classList.remove("on"));
+ $(q).classList.add("on");
+ let h="";
+ for(let i=Math.min(-2,head-2);i<=Math.max(len+1,head+2);i++)
+  h+=`<span${i==head?` class="h" data-q="${q}"`:""}>${tape[i]||"B"}</span>`;
+ $("tape").innerHTML=h;
+ const c=$("tape").querySelector(".h");
+ $("tape").scrollLeft=c.offsetLeft-$("tape").clientWidth/2+23;
+}
+function stop(){clearInterval(timer);timer=null;$("run").textContent="Run"}
+function verdict(text,cls){$("res").textContent=text;$("res").className=cls}
+function load(){
+ stop();
+ const v=$("in").value.trim(),valid=/^[01]*$/.test(v);
+ tape={};len=valid?v.length:0;head=0;q="q0";n=0;done=!valid;
+ if(valid)[...v].forEach((c,i)=>tape[i]=c);
+ show();
+ $("rows").innerHTML="";if(valid)log(0,"Start");
+ verdict(valid?"":"Use only 0 and 1.","no");
+ $("msg").textContent=valid?`Loaded ${v||"the empty string"}. Press Run or Step.`:"";
+}
+function step(){
+ if(done)return;
+ const read=tape[head]||"B",r=table[q+read];
+ if(!r){done=true;stop();log(n+1,`No rule for δ(${q}, ${read}): rejected`);verdict("✗ Rejected","no");$("msg").textContent=`Halted: ${q} has no move on ${read}.`;return}
+ const from=q;
+ tape[head]=r.write;head+=r.move=="R"?1:-1;q=r.to;n++;
+ show();
+ log(n,`δ(${from}, ${read}) = (${r.to}, ${r.write}, ${r.move})`);
+ $("e"+r.i).classList.add("on");$(`t${r.i}_${r.k}`).classList.add("on");
+ $("msg").textContent=`Step ${n}: read ${read}, wrote ${r.write}, moved ${r.move=="R"?"right":"left"}, now in ${q}.`;
+ if(q==m.acc){done=true;stop();verdict("✓ Accepted","ok")}
+}
+function play(){timer=setInterval(step,1100-$("speed").value*100);$("run").textContent="Pause"}
+function pick(i){
+ stop();m=M[i];
+ [...$("tabs").children].forEach((b,j)=>b.setAttribute("aria-selected",i==j));
+ $("about").textContent=m.about;
+ $("ex").innerHTML="Try ";
+ m.ex.forEach(s=>{const b=document.createElement("button");b.textContent=s;b.onclick=()=>{$("in").value=s;load()};$("ex").append(b)});
+ $("in").value=m.ex[0];
+ draw();load();
+}
+M.forEach((x,i)=>{const b=document.createElement("button");b.className="tab";b.role="tab";b.textContent=x.name;b.onclick=()=>pick(i);$("tabs").append(b)});
+$("load").onclick=load;$("reset").onclick=load;
+$("in").onkeydown=e=>{if(e.key=="Enter")load()};
+$("step").onclick=()=>{stop();step()};
+$("run").onclick=()=>{if(timer)return stop();if(done)load();if(!done)play()};
+$("speed").oninput=()=>{if(timer){clearInterval(timer);play()}};
+// one rule table per machine, shared by diagram, table, simulator and tests
+M.forEach(x=>{x.t={};x.e.forEach(([a,b,rules],i)=>rules.split(" ").forEach((r,k)=>{
+ const [read,rest]=r.split("/"),[write,move]=rest.split(",");
+ x.t[a+read]={to:b,read,write,move,i,k};
+}))});
+
+function conf(){
+ let out="";
+ for(let i=Math.min(head,0);i<=Math.max(head,len-1);i++)out+=(i==head?`<b>${q}</b> `:"")+(tape[i]||"B")+" ";
+ return out;
+}
+function log(k,text){
+ $("rows").insertAdjacentHTML("beforeend",`<tr><td>${k}</td><td>${text}</td><td>${conf()}</td></tr>`);
+ $("trace").scrollTop=$("trace").scrollHeight;
+}
+
+const INFO=[
+{lang:"0ⁿ1ⁿ, n ≥ 1",g:["0","1","X","Y","B"],
+def:"L = {0ⁿ1ⁿ | n ≥ 1}: a block of 0s followed by the same number of 1s. 0011 is accepted; 001 and 10 are rejected.",
+how:["q0 marks the leftmost 0 as X.","q1 moves right to the first 1 and marks it Y.","q2 moves left to the last X, and the cycle repeats.","When no 0 is left, q3 checks that only Ys remain and accepts in q4."],
+ok:s=>{const h=s.length/2;return h>=1&&s=="0".repeat(h)+"1".repeat(h)}},
+{lang:"Binary palindromes",g:["0","1","B"],
+def:"L = {w | w = reverse of w}: reads the same both ways. 0110 and 10101 are accepted; 011 is rejected.",
+how:["q0 erases the first symbol and remembers it (q1 for 0, q4 for 1).","The head runs to the right end; q2 or q5 erases the last symbol if it matches.","q3 rewinds to the left end, and the cycle repeats.","If nothing, or only a middle symbol, is left, it accepts in q6."],
+ok:s=>s==[...s].reverse().join("")},
+{lang:"Equal number of 0s and 1s",g:["0","1","X","B"],
+def:"L = {w | number of 0s = number of 1s}, in any order. 0110 and 1010 are accepted; 001 is rejected.",
+how:["q0 marks the first unmarked symbol as X.","q1 (after a 0) looks for a 1; q2 (after a 1) looks for a 0, and marks it X.","q3 rewinds to the left end, and the cycle repeats.","If only Xs remain it accepts in q4; if no partner is found it rejects."],
+ok:s=>[...s].filter(c=>c=="0").length*2==s.length}
+];
+
+$("langs").innerHTML=M.map((x,j)=>{const I=INFO[j];return `<section><h3>${I.lang}</h3><p>${I.def}</p>
+<ul>${I.how.map(h=>`<li>${h}</li>`).join("")}</ul>
+<div class="scroll"><table><thead><tr><th>State</th>${I.g.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${Object.keys(x.s).map(st=>`<tr><th>${st==x.acc?"*":st=="q0"?"→":""}${st}</th>${I.g.map(c=>{const r=x.t[st+c];return `<td>${r?`(${r.to}, ${r.write}, ${r.move})`:"—"}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+<p>→ start state, * accepting state, — no move (halt).</p></section>`}).join("");
+
+const ALL=[];
+for(let l=0;l<=8;l++)for(let i=0;i<1<<l;i++)ALL.push(l?i.toString(2).padStart(l,"0"):"");
+function accepts(x,w){
+ const t={...[...w]};let h=0,st="q0";
+ for(let c=0;c<5000;c++){
+  if(st==x.acc)return true;
+  const r=x.t[st+(t[h]||"B")];
+  if(!r)return false;
+  t[h]=r.write;h+=r.move=="R"?1:-1;st=r.to;
+ }
+ return false;
+}
+$("test").onclick=()=>{$("tres").innerHTML=M.map((x,j)=>{
+ const p=ALL.filter(w=>accepts(x,w)==INFO[j].ok(w)).length;
+ return `<tr><td>${INFO[j].lang}</td><td>${ALL.length}</td><td class="${p==ALL.length?"ok":"no"}">${p}</td></tr>`;
+}).join("")};
+
+pick(0);
+</script>
+</body>
+</html>
